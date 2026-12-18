@@ -83,4 +83,8 @@ public final class Rapport {
 
         return "4. Hors fenêtre : " + enAvance + " en avance, " + enRetard + " en retard\n" + premieres;
     }
+
+    public static String erreurs(List<Erreur> erreurs) {
+        return "";
+    }
 }

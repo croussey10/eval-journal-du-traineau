@@ -142,4 +142,32 @@ class JournalDuTraineauTest {
                   - ligne 2 | Lille | avance
                   - ligne 5 | Paris | retard""");
     }
+
+    @Test
+    @DisplayName("Point 5 : nombre d'erreurs par raison et 5 premières")
+    void point5_erreurs() {
+        List<Erreur> erreurs = List.of(
+                new Erreur(2, "code"),
+                new Erreur(3, "code"),
+                new Erreur(4, "horodatage"),
+                new Erreur(5, "format"),
+                new Erreur(6, "cadeaux"),
+                new Erreur(7, "format")
+        );
+
+        String section = Rapport.erreurs(erreurs);
+
+        assertThat(section).isEqualTo("""
+                5. Erreurs :
+                  - format : 2
+                  - horodatage : 1
+                  - code : 2
+                  - cadeaux : 1
+                  5 premières :
+                  - ligne 2 | code
+                  - ligne 3 | code
+                  - ligne 4 | horodatage
+                  - ligne 5 | format
+                  - ligne 6 | cadeaux""");
+    }
 }
