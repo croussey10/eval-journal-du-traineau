@@ -101,4 +101,8 @@ public final class Rapport {
 
         return "5. Erreurs :\n" + parRaison + "\n  5 premières :\n" + premieres;
     }
+
+    public static String genererRapport(List<String> lignes) {
+        return "";
+    }
 }

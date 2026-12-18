@@ -170,4 +170,54 @@ class JournalDuTraineauTest {
                   - ligne 5 | format
                   - ligne 6 | cadeaux""");
     }
+
+    @Test
+    @DisplayName("Rapport complet sur livraisons-exemple.csv")
+    void rapport_complet_sur_exemple() {
+        List<String> lignes = CsvParser.lireFichier("livraisons-exemple.csv");
+
+        String rapport = Rapport.genererRapport(lignes);
+
+        assertThat(rapport).isEqualTo("""
+                1. Livraisons de la nuit : 7
+                  5 premières :
+                  - ligne 17 | 2026-12-24T18:00:00Z | SLD-0001-Z | Lille | 8
+                  - ligne 5 | 2026-12-24T18:30:00Z | SLD-0042-A | Paris | 20
+                  - ligne 2 | 2026-12-24T22:30:00Z | SLD-0042-A | Dijon | 12
+                  - ligne 15 | 2026-12-24T22:59:00Z | SLD-0042-A | Lyon | 7
+                  - ligne 4 | 2026-12-25T00:00:00Z | SLD-0007-C | Montréal | 8
+                  5 dernières :
+                  - ligne 2 | 2026-12-24T22:30:00Z | SLD-0042-A | Dijon | 12
+                  - ligne 15 | 2026-12-24T22:59:00Z | SLD-0042-A | Lyon | 7
+                  - ligne 4 | 2026-12-25T00:00:00Z | SLD-0007-C | Montréal | 8
+                  - ligne 14 | 2026-12-25T00:00:00Z | SLD-0777-G | Tokyo | 15
+                  - ligne 7 | 2026-12-25T05:00:00Z | SLD-2024-E | Dijon | 4
+
+                2. Top 10 des villes :
+                  - Paris : 20
+                  - Dijon : 16
+                  - Tokyo : 15
+                  - Lille : 8
+                  - Montréal : 8
+                  - Lyon : 7
+
+                3. Total de cadeaux livrés : 74
+
+                4. Hors fenêtre : 1 en avance, 2 en retard
+                  - ligne 3 | Lyon | retard
+                  - ligne 6 | Lille | avance
+                  - ligne 16 | Paris | retard
+
+                5. Erreurs :
+                  - format : 1
+                  - horodatage : 1
+                  - code : 2
+                  - cadeaux : 1
+                  5 premières :
+                  - ligne 8 | code
+                  - ligne 10 | code
+                  - ligne 11 | horodatage
+                  - ligne 12 | format
+                  - ligne 13 | cadeaux""");
+    }
 }
