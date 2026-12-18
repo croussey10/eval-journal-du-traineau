@@ -7,9 +7,9 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 public final class JournalDuTraineau {
 
@@ -26,14 +26,10 @@ public final class JournalDuTraineau {
     }
 
     public static List<LigneParsee> parserLignes(List<String> lignes) {
-        List<LigneParsee> resultats = new ArrayList<>();
-        for (int i = 1; i < lignes.size(); i++) {
-            String ligne = lignes.get(i);
-            if (!ligne.isBlank()) {
-                resultats.add(parserUneLigne(i + 1, ligne));
-            }
-        }
-        return List.copyOf(resultats);
+        return IntStream.range(1, lignes.size())
+                .filter(i -> !lignes.get(i).isBlank())
+                .mapToObj(i -> parserUneLigne(i + 1, lignes.get(i)))
+                .toList();
     }
 
     private static LigneParsee parserUneLigne(int numeroLigne, String ligne) {
