@@ -11,68 +11,81 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
+/**
+ * Reads UTF-8 delivery CSV files and validates each row against business rules R1, R2, R3 and R5.
+ */
 public final class CsvParser {
+
+    private static final String TIMESTAMP_REGEX = "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})";
+    private static final String SLEIGH_CODE_REGEX = "SLD-\\d{4}-[A-Z]";
+    private static final String DIGITS_ONLY_REGEX = "\\d+";
 
     private CsvParser() {}
 
-    public static List<String> lireFichier(String chemin) {
+    /**
+     * Reads all lines from a UTF-8 file, returning an empty list if reading fails.
+     */
+    public static List<String> readLines(String filePath) {
         try {
-            return Files.readAllLines(Path.of(chemin), StandardCharsets.UTF_8);
+            return Files.readAllLines(Path.of(filePath), StandardCharsets.UTF_8);
         } catch (IOException e) {
             return List.of();
         }
     }
 
-    public static List<LigneParsee> parserLignes(List<String> lignes) {
-        return IntStream.range(1, lignes.size())
-                .filter(i -> !lignes.get(i).isBlank())
-                .mapToObj(i -> parserUneLigne(i + 1, lignes.get(i)))
+    /**
+     * Parses all non-blank data lines, skipping the header (line 1) while preserving 1-based file line numbers.
+     */
+    public static List<ParsedLine> parseLines(List<String> lines) {
+        return IntStream.range(1, lines.size())
+                .filter(index -> !lines.get(index).isBlank())
+                .mapToObj(index -> parseLine(index + 1, lines.get(index)))
                 .toList();
     }
 
-    private static LigneParsee parserUneLigne(int numeroLigne, String ligne) {
-        String[] champs = ligne.split(";", -1);
-        if (champs.length != 4) {
-            return new LigneParsee(Optional.empty(), Optional.of(new Erreur(numeroLigne, "format")));
+    private static ParsedLine parseLine(int lineNumber, String rawLine) {
+        String[] fields = rawLine.split(";", -1);
+        if (fields.length != 4) {
+            return ParsedLine.invalid(lineNumber, "format");
         }
 
-        Optional<Instant> utc = parserHorodatage(champs[0]);
-        if (utc.isEmpty()) {
-            return new LigneParsee(Optional.empty(), Optional.of(new Erreur(numeroLigne, "horodatage")));
+        Optional<Instant> timestampUtc = parseUtcTimestamp(fields[0]);
+        if (timestampUtc.isEmpty()) {
+            return ParsedLine.invalid(lineNumber, "horodatage");
         }
 
-        String code = champs[1];
-        if (!code.matches("SLD-\\d{4}-[A-Z]")) {
-            return new LigneParsee(Optional.empty(), Optional.of(new Erreur(numeroLigne, "code")));
+        String sleighCode = fields[1];
+        if (!sleighCode.matches(SLEIGH_CODE_REGEX)) {
+            return ParsedLine.invalid(lineNumber, "code");
         }
 
-        Optional<Integer> cadeaux = parserCadeaux(champs[3]);
-        if (cadeaux.isEmpty()) {
-            return new LigneParsee(Optional.empty(), Optional.of(new Erreur(numeroLigne, "cadeaux")));
+        Optional<Integer> giftCount = parsePositiveGiftCount(fields[3]);
+        if (giftCount.isEmpty()) {
+            return ParsedLine.invalid(lineNumber, "cadeaux");
         }
 
-        Livraison livraison = new Livraison(numeroLigne, utc.get(), code, champs[2], cadeaux.get());
-        return new LigneParsee(Optional.of(livraison), Optional.empty());
+        Delivery delivery = new Delivery(lineNumber, timestampUtc.get(), sleighCode, fields[2], giftCount.get());
+        return ParsedLine.valid(delivery);
     }
 
-    private static Optional<Instant> parserHorodatage(String texte) {
-        if (!texte.matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})")) {
+    private static Optional<Instant> parseUtcTimestamp(String rawTimestamp) {
+        if (!rawTimestamp.matches(TIMESTAMP_REGEX)) {
             return Optional.empty();
         }
         try {
-            return Optional.of(OffsetDateTime.parse(texte).toInstant());
+            return Optional.of(OffsetDateTime.parse(rawTimestamp).toInstant());
         } catch (DateTimeParseException e) {
             return Optional.empty();
         }
     }
 
-    private static Optional<Integer> parserCadeaux(String texte) {
-        if (!texte.matches("\\d+")) {
+    private static Optional<Integer> parsePositiveGiftCount(String rawCount) {
+        if (!rawCount.matches(DIGITS_ONLY_REGEX)) {
             return Optional.empty();
         }
         try {
-            int valeur = Integer.parseInt(texte);
-            return valeur > 0 ? Optional.of(valeur) : Optional.empty();
+            int count = Integer.parseInt(rawCount);
+            return count > 0 ? Optional.of(count) : Optional.empty();
         } catch (NumberFormatException e) {
             return Optional.empty();
         }
