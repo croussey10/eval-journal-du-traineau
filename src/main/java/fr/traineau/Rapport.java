@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
+import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.summingInt;
@@ -13,6 +14,7 @@ public final class Rapport {
 
     private static final Instant DEBUT_FENETRE = Instant.parse("2026-12-24T18:00:00Z");
     private static final Instant FIN_FENETRE = Instant.parse("2026-12-25T06:00:00Z");
+    private static final List<String> RAISONS_ERREUR = List.of("format", "horodatage", "code", "cadeaux");
 
     private Rapport() {}
 
@@ -85,6 +87,18 @@ public final class Rapport {
     }
 
     public static String erreurs(List<Erreur> erreurs) {
-        return "";
+        Map<String, Long> comptes = erreurs.stream()
+                .collect(groupingBy(Erreur::raison, counting()));
+
+        String parRaison = RAISONS_ERREUR.stream()
+                .map(r -> "  - " + r + " : " + comptes.getOrDefault(r, 0L))
+                .collect(joining("\n"));
+
+        String premieres = erreurs.stream()
+                .limit(5)
+                .map(e -> "  - ligne " + e.ligne() + " | " + e.raison())
+                .collect(joining("\n"));
+
+        return "5. Erreurs :\n" + parRaison + "\n  5 premières :\n" + premieres;
     }
 }
