@@ -70,3 +70,18 @@ Le format d'affichage est libre (console, Markdown, JSON). Vérifie ton programm
 ## À rendre
 
 Le lien de ton dépôt, avec : le code, les tests, `README.md`.
+
+---
+
+## Utilisation & Outil IA
+
+- **Lancer les tests** :
+  ```bash
+  mvn test
+  ```
+- **Lancer le programme** (sur `livraisons.csv` par défaut, ou un autre fichier en argument) :
+  ```bash
+  mvn compile
+  java -cp target/classes fr.traineau.Main livraisons.csv
+  ```
+- **Outil d'IA utilisé** : Antigravity (assistant IA dans l'IDE).
