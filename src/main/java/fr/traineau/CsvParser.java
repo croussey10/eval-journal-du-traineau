@@ -11,11 +11,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
-public final class JournalDuTraineau {
+public final class CsvParser {
 
-    public record Livraison(int ligne, Instant utc, String code, String ville, int cadeaux) {}
-    public record Erreur(int ligne, String raison) {}
-    public record LigneParsee(Optional<Livraison> livraison, Optional<Erreur> erreur) {}
+    private CsvParser() {}
 
     public static List<String> lireFichier(String chemin) {
         try {

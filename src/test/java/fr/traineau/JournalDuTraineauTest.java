@@ -1,8 +1,5 @@
 package fr.traineau;
 
-import fr.traineau.JournalDuTraineau.Erreur;
-import fr.traineau.JournalDuTraineau.LigneParsee;
-import fr.traineau.JournalDuTraineau.Livraison;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +13,7 @@ class JournalDuTraineauTest {
     @Test
     @DisplayName("Lit les lignes du fichier livraisons-exemple.csv")
     void lire_fichier() {
-        List<String> lignes = JournalDuTraineau.lireFichier("livraisons-exemple.csv");
+        List<String> lignes = CsvParser.lireFichier("livraisons-exemple.csv");
 
         assertThat(lignes).hasSize(17);
         assertThat(lignes.getFirst()).isEqualTo("horodatage;code;ville;cadeaux");
@@ -36,7 +33,7 @@ class JournalDuTraineauTest {
                 "2026-02-30T12:00:00Z;mauvais;Nice;-2"
         );
 
-        List<LigneParsee> resultats = JournalDuTraineau.parserLignes(lignes);
+        List<LigneParsee> resultats = CsvParser.parserLignes(lignes);
 
         assertThat(resultats).hasSize(6);
         assertThat(resultats.get(0).livraison()).contains(
