@@ -103,6 +103,26 @@ public final class Rapport {
     }
 
     public static String genererRapport(List<String> lignes) {
-        return "";
+        List<LigneParsee> parsees = CsvParser.parserLignes(lignes);
+
+        List<Livraison> valides = parsees.stream()
+                .flatMap(l -> l.livraison().stream())
+                .toList();
+
+        List<Livraison> dansFenetre = valides.stream()
+                .filter(Rapport::estDansFenetre)
+                .toList();
+
+        List<Erreur> listeErreurs = parsees.stream()
+                .flatMap(l -> l.erreur().stream())
+                .toList();
+
+        return String.join("\n\n",
+                livraisonsDeLaNuit(dansFenetre),
+                top10Villes(dansFenetre),
+                totalCadeaux(dansFenetre),
+                horsFenetre(valides),
+                erreurs(listeErreurs)
+        );
     }
 }
