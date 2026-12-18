@@ -32,4 +32,8 @@ public final class Rapport {
     private static String formaterLivraison(Livraison d) {
         return "  - ligne " + d.ligne() + " | " + d.utc() + " | " + d.code() + " | " + d.ville() + " | " + d.cadeaux();
     }
+
+    public static String top10Villes(List<Livraison> dansFenetre) {
+        return "";
+    }
 }

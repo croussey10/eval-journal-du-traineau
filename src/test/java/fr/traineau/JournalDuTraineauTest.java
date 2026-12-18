@@ -75,4 +75,40 @@ class JournalDuTraineauTest {
                   - ligne 6 | 2026-12-25T02:00:00Z | SLD-0005-A | E | 1
                   - ligne 7 | 2026-12-25T03:00:00Z | SLD-0006-A | F | 1""");
     }
+
+    @Test
+    @DisplayName("Point 2 : top 10 des villes (décroissant puis alphabétique)")
+    void point2_top_10_villes() {
+        Instant t = Instant.parse("2026-12-24T20:00:00Z");
+        List<Livraison> dansFenetre = List.of(
+                new Livraison(2, t, "SLD-0001-A", "Lyon", 5),
+                new Livraison(3, t, "SLD-0001-A", "Lyon", 5),
+                new Livraison(4, t, "SLD-0001-A", "Dijon", 10),
+                new Livraison(5, t, "SLD-0001-A", "Paris", 20),
+                new Livraison(6, t, "SLD-0001-A", "V1", 9),
+                new Livraison(7, t, "SLD-0001-A", "V2", 8),
+                new Livraison(8, t, "SLD-0001-A", "V3", 7),
+                new Livraison(9, t, "SLD-0001-A", "V4", 6),
+                new Livraison(10, t, "SLD-0001-A", "V5", 5),
+                new Livraison(11, t, "SLD-0001-A", "V6", 4),
+                new Livraison(12, t, "SLD-0001-A", "V7", 3),
+                new Livraison(13, t, "SLD-0001-A", "V8", 2),
+                new Livraison(14, t, "SLD-0001-A", "Exclue", 1)
+        );
+
+        String section = Rapport.top10Villes(dansFenetre);
+
+        assertThat(section).isEqualTo("""
+                2. Top 10 des villes :
+                  - Paris : 20
+                  - Dijon : 10
+                  - Lyon : 10
+                  - V1 : 9
+                  - V2 : 8
+                  - V3 : 7
+                  - V4 : 6
+                  - V5 : 5
+                  - V6 : 4
+                  - V7 : 3""");
+    }
 }
