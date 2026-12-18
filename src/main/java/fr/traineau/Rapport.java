@@ -50,6 +50,9 @@ public final class Rapport {
     }
 
     public static String totalCadeaux(List<Livraison> dansFenetre) {
-        return "";
+        int total = dansFenetre.stream()
+                .mapToInt(Livraison::cadeaux)
+                .sum();
+        return "3. Total de cadeaux livrés : " + total;
     }
 }
