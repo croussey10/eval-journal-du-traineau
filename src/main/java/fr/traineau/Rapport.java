@@ -1,5 +1,6 @@
 package fr.traineau;
 
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +11,14 @@ import static java.util.stream.Collectors.summingInt;
 
 public final class Rapport {
 
+    private static final Instant DEBUT_FENETRE = Instant.parse("2026-12-24T18:00:00Z");
+    private static final Instant FIN_FENETRE = Instant.parse("2026-12-25T06:00:00Z");
+
     private Rapport() {}
+
+    public static boolean estDansFenetre(Livraison d) {
+        return !d.utc().isBefore(DEBUT_FENETRE) && d.utc().isBefore(FIN_FENETRE);
+    }
 
     public static String livraisonsDeLaNuit(List<Livraison> dansFenetre) {
         List<Livraison> triees = dansFenetre.stream()
@@ -57,6 +65,22 @@ public final class Rapport {
     }
 
     public static String horsFenetre(List<Livraison> valides) {
-        return "";
+        List<Livraison> hors = valides.stream()
+                .filter(d -> !estDansFenetre(d))
+                .toList();
+
+        long enAvance = hors.stream()
+                .filter(d -> d.utc().isBefore(DEBUT_FENETRE))
+                .count();
+        long enRetard = hors.size() - enAvance;
+
+        String premieres = hors.stream()
+                .limit(5)
+                .map(d -> "  - ligne " + d.ligne()
+                        + " | " + d.ville()
+                        + " | " + (d.utc().isBefore(DEBUT_FENETRE) ? "avance" : "retard"))
+                .collect(joining("\n"));
+
+        return "4. Hors fenêtre : " + enAvance + " en avance, " + enRetard + " en retard\n" + premieres;
     }
 }
