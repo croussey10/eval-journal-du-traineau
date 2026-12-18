@@ -48,4 +48,8 @@ public final class Rapport {
 
         return "2. Top 10 des villes :\n" + top10;
     }
+
+    public static String totalCadeaux(List<Livraison> dansFenetre) {
+        return "";
+    }
 }

@@ -111,4 +111,17 @@ class JournalDuTraineauTest {
                   - V6 : 4
                   - V7 : 3""");
     }
+
+    @Test
+    @DisplayName("Point 3 : total de cadeaux livrés dans la fenêtre")
+    void point3_total_cadeaux() {
+        Instant t = Instant.parse("2026-12-24T20:00:00Z");
+        List<Livraison> dansFenetre = List.of(
+                new Livraison(2, t, "SLD-0001-A", "Dijon", 12),
+                new Livraison(3, t, "SLD-0002-B", "Paris", 20)
+        );
+
+        assertThat(Rapport.totalCadeaux(dansFenetre))
+                .isEqualTo("3. Total de cadeaux livrés : 32");
+    }
 }
