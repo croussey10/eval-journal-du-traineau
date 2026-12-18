@@ -2,8 +2,11 @@ package fr.traineau;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
+import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.summingInt;
 
 public final class Rapport {
 
@@ -34,6 +37,15 @@ public final class Rapport {
     }
 
     public static String top10Villes(List<Livraison> dansFenetre) {
-        return "";
+        String top10 = dansFenetre.stream()
+                .collect(groupingBy(Livraison::ville, summingInt(Livraison::cadeaux)))
+                .entrySet().stream()
+                .sorted(Map.Entry.<String, Integer>comparingByValue(Comparator.reverseOrder())
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .limit(10)
+                .map(e -> "  - " + e.getKey() + " : " + e.getValue())
+                .collect(joining("\n"));
+
+        return "2. Top 10 des villes :\n" + top10;
     }
 }
