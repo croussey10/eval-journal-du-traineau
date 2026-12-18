@@ -55,4 +55,8 @@ public final class Rapport {
                 .sum();
         return "3. Total de cadeaux livrés : " + total;
     }
+
+    public static String horsFenetre(List<Livraison> valides) {
+        return "";
+    }
 }

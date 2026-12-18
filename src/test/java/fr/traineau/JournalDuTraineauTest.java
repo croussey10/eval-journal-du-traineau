@@ -124,4 +124,22 @@ class JournalDuTraineauTest {
         assertThat(Rapport.totalCadeaux(dansFenetre))
                 .isEqualTo("3. Total de cadeaux livrés : 32");
     }
+
+    @Test
+    @DisplayName("Point 4 : hors fenêtre (18:00Z inclus / 06:00Z exclu, avance et retard)")
+    void point4_hors_fenetre() {
+        List<Livraison> valides = List.of(
+                new Livraison(2, Instant.parse("2026-12-24T17:59:59Z"), "SLD-0001-A", "Lille", 1),
+                new Livraison(3, Instant.parse("2026-12-24T18:00:00Z"), "SLD-0002-A", "InclusDebut", 1),
+                new Livraison(4, Instant.parse("2026-12-25T05:59:59Z"), "SLD-0003-A", "InclusFin", 1),
+                new Livraison(5, Instant.parse("2026-12-25T06:00:00Z"), "SLD-0004-A", "Paris", 1)
+        );
+
+        String section = Rapport.horsFenetre(valides);
+
+        assertThat(section).isEqualTo("""
+                4. Hors fenêtre : 1 en avance, 1 en retard
+                  - ligne 2 | Lille | avance
+                  - ligne 5 | Paris | retard""");
+    }
 }
